@@ -57,6 +57,7 @@
     registries = {
       bh.uri = "s3://buildertoolbox-bh-us-west-2/tools.json";
       cr-guide.uri = "s3://code-review-guide-toolbox-registry/tools.json";
+      source-team.uri = "s3://buildertoolbox-registry-source-team-us-west-2/tools.json";
     };
 
     tools = {
@@ -71,6 +72,10 @@
       code-search.enable = true;
       cr-guide.enable = true;
       create.enable = true;
+      # NOTE: brazilcli's toolbox post-install hook reinstalls gitlfs from the source-team registry
+      # whenever it is missing, and Brazil needs Git LFS. Without this, strict mode removes it on
+      # every switch and the next hourly background update puts it back.
+      gitlfs.enable = true;
       gordian-knot.enable = true;
       ion.enable = true;
       kirocrew.enable = true;
