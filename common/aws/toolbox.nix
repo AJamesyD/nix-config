@@ -1,8 +1,39 @@
 # NOTE: Tools managed here must NOT also appear in home.packages.
 # Toolbox provides Amazon-specific wrappers (credentials, routing).
 # Nix manages open-source tools without Amazon integrations.
-{ pkgs, lib, ... }:
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
+  # HACK: kiro-cli's toolbox post-install hook runs on every hourly background `toolbox update` and
+  # calls `aim capabilities install --default`, which re-adds AIM's enterprise defaults (agent,
+  # plugins, MCP servers, toolbox tools) that strict mode then removes on each switch. The opt-out
+  # is `capabilitiesPolicy` in ~/.aim/config.json, a file AIM rewrites itself, so nix calls the
+  # supported CLI writer instead of owning the file. The top-level policy also makes the agent,
+  # plugin and MCP policies effective DISABLED.
+  # NOTE: The same hook also runs `aim agents install AtlasAICapabilities` directly, which no
+  # policy gates; strict aimPackages removes it again on the next switch.
+  # TODO: delete this activation once AmznNix-Community's toolbox module gains an AIM policy
+  # option (no upstream issue or PR as of 2026-12-01).
+  # NOTE: The opt-out is best-effort. activate runs under `set -eu -o pipefail`, so the aim calls
+  # are guarded: a failure (broken, mid-update, lock held) only warns and never aborts the switch.
+  # NOTE: awk comes from nixpkgs because the activation PATH (home.emptyActivationPath) has none.
+  home.activation.aimPolicies = lib.hm.dag.entryBetween [ "aimPackages" ] [ "toolboxTools" ] ''
+    (
+      export PATH="$PATH:${config.home.homeDirectory}/.toolbox/bin"
+      if command -v aim > /dev/null; then
+        policy="$(aim configure policies | ${lib.getExe pkgs.gawk} '$1 == "policy:" { print $2; exit }')" || true
+        if [ "$policy" != "DISABLED" ]; then
+          run aim configure policies --policy DISABLED \
+            || echo "aimPolicies: could not set AIM capabilities policy to DISABLED" >&2
+        fi
+      fi
+    )
+  '';
+
   programs.toolbox = {
     enable = true;
     strict = true;
