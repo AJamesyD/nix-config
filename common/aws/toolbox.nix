@@ -1,8 +1,30 @@
 # NOTE: Tools managed here must NOT also appear in home.packages.
 # Toolbox provides Amazon-specific wrappers (credentials, routing).
 # Nix manages open-source tools without Amazon integrations.
-{ pkgs, lib, ... }:
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
+  # HACK: kiro-cli's toolbox hook re-runs `aim capabilities install --default` on each update.
+  # AIM rewrites ~/.aim/config.json itself, so set the policy through its CLI, not a file.
+  # TODO: delete when programs.toolbox.aim gains a policy option:
+  # https://code.amazon.com/packages/AmznNix-Community/blobs/mainline/--/homeModules/toolbox/tools/aim.nix
+  home.activation.aimPolicies = lib.hm.dag.entryBetween [ "aimPackages" ] [ "toolboxTools" ] ''
+    (
+      export PATH="$PATH:${config.home.homeDirectory}/.toolbox/bin"
+      if command -v aim > /dev/null; then
+        policy="$(aim configure policies | ${lib.getExe pkgs.gawk} '$1 == "policy:" { print $2; exit }')" || true
+        if [ "$policy" != "DISABLED" ]; then
+          run aim configure policies --policy DISABLED \
+            || echo "aimPolicies: could not set AIM capabilities policy to DISABLED" >&2
+        fi
+      fi
+    )
+  '';
+
   programs.toolbox = {
     enable = true;
     strict = true;
