@@ -250,6 +250,18 @@
       };
 
       on-window-detected = [
+        # Keep the Hammerspoon console out of the tiling layout. Other Hammerspoon
+        # windows (e.g. Preferences) are left alone by matching the title.
+        {
+          "if" = {
+            app-id = "org.hammerspoon.Hammerspoon";
+            window-title-regex-substring = "^Hammerspoon Console$";
+          };
+          run = [
+            "move-node-to-workspace 0-misc"
+            "macos-native-minimize"
+          ];
+        }
         {
           "if".app-name-regex-substring = "SecurityAgent";
           run = "layout floating";
