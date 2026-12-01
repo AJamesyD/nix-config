@@ -57,6 +57,8 @@
     registries = {
       bh.uri = "s3://buildertoolbox-bh-us-west-2/tools.json";
       cr-guide.uri = "s3://code-review-guide-toolbox-registry/tools.json";
+      # NOTE: the only registry that ships gitlfs for macOS (osx_arm).
+      source-team.uri = "s3://buildertoolbox-registry-source-team-us-west-2/tools.json";
     };
 
     tools = {
@@ -71,6 +73,8 @@
       code-search.enable = true;
       cr-guide.enable = true;
       create.enable = true;
+      # NOTE: brazilcli's post-install hook installs gitlfs; strict mode would remove it.
+      gitlfs.enable = true;
       gordian-knot.enable = true;
       ion.enable = true;
       kirocrew.enable = true;
