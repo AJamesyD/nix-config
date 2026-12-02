@@ -75,7 +75,7 @@ jobs:
           key: nix-eval-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
           restore-keys: nix-eval-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-
 
-      - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+      - uses: cachix/cachix-action@728b2fd5fb64ac6c78700f653f1e76502820ff3d # v17
         with:
           name: ajamesyd-nix-cache
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
