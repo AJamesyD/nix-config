@@ -8,9 +8,8 @@ with `package = null` (Homebrew cask manages the binary).
 
 | File | Purpose |
 |---|---|
-| `default.nix` | Module: imports zen-browser-flake, configures profile, external-link routing, places files |
+| `default.nix` | Module: imports zen-browser-flake, configures profile, AMO extensions, external-link routing, places files |
 | `settings.nix` | `about:config` prefs enforced via `user.js` |
-| `extensions.nix` | Extension list (documentation only — not enforced) |
 
 ## Common tasks
 
@@ -26,12 +25,16 @@ get overridden on next restart after a rebuild.
 
 ### Install an extension
 
-1. Install it in Zen (AMO, drag-drop `.xpi`, etc.).
-2. Add its ID and name to `extensions.nix` for documentation.
-   Find the ID in `about:debugging#/runtime/this-firefox`.
+AMO extensions are installed by policy from
+`programs.zen-browser.policies.ExtensionSettings` in `default.nix`, and AMO
+keeps them updated.
 
-Extensions are not enforced by Nix — `extensions.nix` is just a
-reference for setting up new machines.
+1. Read the ID in `about:debugging#/runtime/this-firefox`.
+2. Add it to the list in `default.nix`.
+3. `darwin-rebuild switch` + restart Zen.
+
+Extension settings are not managed: set them in each extension.
+Amazon extensions are not on AMO. Install them by hand (list in `amazon.nix`).
 
 ### Update keyboard shortcuts
 

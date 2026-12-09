@@ -13,8 +13,6 @@ in
 {
   programs.zen-browser.profiles.default.settings = {
     "privacy.userContext.extension" = "contain-aws-console@amazon.com";
-    # NOTE: allows unsigned extensions (needed for Amazon internal extensions)
-    "xpinstall.signatures.required" = false;
   };
 
   home.file."${zenProfile}/handlers.json".text = builtins.toJSON (
