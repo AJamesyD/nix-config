@@ -16,6 +16,56 @@
       # sets defaultRouteExternal.
       # https://github.com/zen-browser/desktop/blob/83224a781bf16bd8e132ded12e8d054f5031db01/src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs#L784-L786
       spaceRouting.defaultExternalRoute = "most-recent-space";
+      # Zen puts compact mode on Cmd+S; move it to Cmd+Opt+C so Cmd+S saves the page.
+      keyboardShortcuts = [
+        {
+          id = "key_savePage";
+          key = "s";
+          modifiers.accel = true;
+        }
+        {
+          id = "key_openAddons";
+          key = "a";
+          modifiers = {
+            accel = true;
+            shift = true;
+          };
+        }
+        {
+          id = "zen-compact-mode-toggle";
+          key = "c";
+          modifiers = {
+            accel = true;
+            alt = true;
+          };
+        }
+        {
+          id = "zen-workspace-forward";
+          key = "e";
+          modifiers = {
+            accel = true;
+            alt = true;
+          };
+        }
+        {
+          id = "zen-workspace-backward";
+          key = "q";
+          modifiers = {
+            accel = true;
+            alt = true;
+          };
+        }
+        {
+          id = "zen-toggle-sidebar";
+          key = "b";
+          modifiers.alt = true;
+        }
+      ]
+      # Unbind Ctrl+1..0 (Zen's switch-to-space-N).
+      ++ map (n: {
+        id = "zen-workspace-switch-${toString n}";
+        disabled = true;
+      }) (lib.range 1 10);
     };
 
     # NOTE: the Amazon add-ons are not on AMO (see amazon.nix).
@@ -57,7 +107,6 @@
       zenProfile = "Library/Application Support/Zen/Profiles/default";
     in
     {
-      "${zenProfile}/zen-keyboard-shortcuts.json".source = ./zen-keyboard-shortcuts.json;
       "${zenProfile}/handlers.json".text = lib.mkDefault (builtins.readFile ./handlers.json);
     };
 }

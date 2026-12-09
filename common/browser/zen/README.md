@@ -8,7 +8,7 @@ with `package = null` (Homebrew cask manages the binary).
 
 | File | Purpose |
 |---|---|
-| `default.nix` | Module: imports zen-browser-flake, configures profile, AMO extensions, Stylix target, external-link routing, places files |
+| `default.nix` | Module: imports zen-browser-flake, configures profile, keyboard shortcuts, AMO extensions, Stylix target, external-link routing, places files |
 | `settings.nix` | `about:config` prefs enforced via `user.js` |
 | `amazon.nix` | Work-only: Amazon extension list, container pref, `handlers.json` additions |
 | `handlers.json` | File and protocol handlers |
@@ -44,15 +44,17 @@ Amazon extensions are not on AMO. Install them by hand (list in `amazon.nix`).
 
 ### Update keyboard shortcuts
 
-1. Make changes in Zen's keyboard shortcuts UI.
-2. Format and commit the updated file:
+Zen stores shortcuts in the profile's `customKeys.json` (`about:keyboard`).
+Nix upserts the ids listed in `keyboardShortcuts` in `default.nix`; other ids
+keep whatever `about:keyboard` holds.
+
+1. Change the shortcut in `about:keyboard`.
+2. Read the entry it wrote:
    ```sh
-   cp ~/Library/Application\ Support/Zen/Profiles/default/zen-keyboard-shortcuts.json \
-      ~/.config/nix/common/browser/zen/
-   cd ~/.config/nix && jq '.' common/browser/zen/zen-keyboard-shortcuts.json > tmp.json \
-      && mv tmp.json common/browser/zen/zen-keyboard-shortcuts.json
+   jq . ~/Library/Application\ Support/zen/Profiles/default/customKeys.json
    ```
-3. `darwin-rebuild switch`.
+3. Add or update the matching entry in `keyboardShortcuts`.
+4. Quit Zen, then `darwin-rebuild switch` (the file is skipped while Zen runs).
 
 ### Update handlers (file/protocol associations)
 
