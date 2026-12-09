@@ -8,8 +8,11 @@ with `package = null` (Homebrew cask manages the binary).
 
 | File | Purpose |
 |---|---|
-| `default.nix` | Module: imports zen-browser-flake, configures profile, AMO extensions, external-link routing, places files |
+| `default.nix` | Module: imports zen-browser-flake, configures profile, AMO extensions, Stylix target, external-link routing, places files |
 | `settings.nix` | `about:config` prefs enforced via `user.js` |
+| `amazon.nix` | Work-only: Amazon extension list, container pref, `handlers.json` additions |
+| `handlers.json` | File and protocol handlers |
+| `zen-chrome.css`, `zen-content.css` | `userChrome.css`, `userContent.css` |
 
 ## Common tasks
 
@@ -19,9 +22,12 @@ with `package = null` (Homebrew cask manages the binary).
 2. Add it to `settings.nix`.
 3. `darwin-rebuild switch` + restart Zen.
 
-Settings in `user.js` are applied on every browser start. You can
-change settings in `about:config` freely — they work immediately but
-get overridden on next restart after a rebuild.
+Prefs listed in `settings.nix` are reapplied from `user.js` on every
+start. Changing one in `about:config` works until the next restart;
+prefs not in `settings.nix` keep whatever value you set.
+
+Removing a pref from `settings.nix` does not reset it: the last value
+stays in `prefs.js`. Reset it in `about:config` too.
 
 ### Install an extension
 
@@ -41,7 +47,7 @@ Amazon extensions are not on AMO. Install them by hand (list in `amazon.nix`).
 1. Make changes in Zen's keyboard shortcuts UI.
 2. Format and commit the updated file:
    ```sh
-   cp ~/Library/Application\ Support/zen/Profiles/default/zen-keyboard-shortcuts.json \
+   cp ~/Library/Application\ Support/Zen/Profiles/default/zen-keyboard-shortcuts.json \
       ~/.config/nix/common/browser/zen/
    cd ~/.config/nix && jq '.' common/browser/zen/zen-keyboard-shortcuts.json > tmp.json \
       && mv tmp.json common/browser/zen/zen-keyboard-shortcuts.json
@@ -50,7 +56,18 @@ Amazon extensions are not on AMO. Install them by hand (list in `amazon.nix`).
 
 ### Update handlers (file/protocol associations)
 
-Same process as keyboard shortcuts, but copy `handlers.json` instead.
+1. Change the handler in Zen's settings. Zen replaces the Nix symlink
+   with a real `handlers.json`.
+2. Copy and format the file:
+   ```sh
+   jq . ~/Library/Application\ Support/zen/Profiles/default/handlers.json \
+      > ~/.config/nix/common/browser/zen/handlers.json
+   ```
+3. On a work machine, delete the `acme` scheme and the `outlook.office.com`
+   mailto handler from the copy: `amazon.nix` adds those.
+4. Quit Zen. Delete `handlers.json` in the profile so Home Manager does not
+   need to back it up (a leftover `handlers.json.bak` would block the
+   switch). Then `darwin-rebuild switch`.
 
 ### Bookmarks
 
