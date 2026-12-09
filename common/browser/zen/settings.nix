@@ -22,6 +22,8 @@
   "browser.formfill.enable" = true;
   # 0 = dark toolbar theme (1 light, 2 system).
   "browser.theme.toolbar-theme" = 0;
+  # Zen hides the bookmarks toolbar by default ("never").
+  "browser.toolbars.bookmarks.visibility" = "always";
   "browser.urlbar.suggest.clipboard" = false;
 
   # -- Privacy & Security --
