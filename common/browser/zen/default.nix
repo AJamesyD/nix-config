@@ -12,6 +12,10 @@
       settings = import ./settings.nix;
       userChrome = builtins.readFile ./zen-chrome.css;
       userContent = builtins.readFile ./zen-content.css;
+      # NOTE: Zen defaults external links to Little Zen unless zen-space-routing.jsonlz4
+      # sets defaultRouteExternal.
+      # https://github.com/zen-browser/desktop/blob/83224a781bf16bd8e132ded12e8d054f5031db01/src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs#L784-L786
+      spaceRouting.defaultExternalRoute = "most-recent-space";
     };
   };
 

@@ -8,7 +8,7 @@ with `package = null` (Homebrew cask manages the binary).
 
 | File | Purpose |
 |---|---|
-| `default.nix` | Module: imports zen-browser-flake, configures profile, places files |
+| `default.nix` | Module: imports zen-browser-flake, configures profile, external-link routing, places files |
 | `settings.nix` | `about:config` prefs enforced via `user.js` |
 | `extensions.nix` | Extension list (documentation only — not enforced) |
 
