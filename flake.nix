@@ -245,6 +245,10 @@
                 };
                 jsonfmt.enable = true;
                 nixfmt.enable = true;
+                # NOTE: ruff is the only Python formatter and linter here. ruff-check runs with
+                #   --fix, so treefmt rewrites files instead of only reporting.
+                ruff-check.enable = true;
+                ruff-format.enable = true;
                 shellcheck.enable = true;
                 shfmt = {
                   enable = true;
