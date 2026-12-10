@@ -385,7 +385,10 @@
             "move-node-to-workspace 0-misc"
           ];
         }
+        # NOTE: catch-all. AeroSpace stops at the first matching rule, so this only sees
+        # windows no earlier rule claimed. "if" is required since 0.21.0.
         {
+          "if" = "true";
           run = "move-node-to-workspace 0-misc";
         }
       ];
