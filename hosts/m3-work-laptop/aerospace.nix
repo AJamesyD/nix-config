@@ -9,6 +9,26 @@
   services.aerospace = {
     enable = true;
     settings = {
+      # NOTE: v2 opts out of the deprecated v1 behavior and silences the reload warning.
+      # See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+      config-version = 2;
+
+      # NOTE: v2 no longer infers persistent workspaces from the bindings, so
+      # list the workspaces the bindings target to keep them alive when empty.
+      persistent-workspaces = [
+        "1-dev"
+        "2-browser"
+        "3-admin"
+        "4-chat"
+        "5-video-call"
+        "6"
+        "7"
+        "8"
+        "9-entertainment"
+        "0-misc"
+        "ignored"
+      ];
+
       # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
       enable-normalization-flatten-containers = true;
       enable-normalization-opposite-orientation-for-nested-containers = true;
