@@ -39,6 +39,12 @@
         AutoCRReviewerLocalSkill = { };
         RustAISkillSet = { };
       };
+      # NOTE: strict mode parses `aim mcp list -i` by word-splitting, so a server whose list
+      #   line has a description ("name: Title") is read as the words "name:", "Title" and is
+      #   never uninstalled ("No such MCP server"). Such a server cannot be removed by omitting
+      #   it here; run `aim mcp uninstall <name>` once. sage-plus-service-mcp was removed this way.
+      #   builder-mcp is not listed on purpose: it comes from toolbox `tools`, and listing it
+      #   here would install a second copy.
       mcpServers = {
         chorus-mcp = { };
         slack-mcp = { };
