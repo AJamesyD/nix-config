@@ -34,6 +34,9 @@ let
         };
         settings = {
           flake-registry = "${config.xdg.configHome}/nix/registry.json";
+          # `<nixpkgs>` (nix-shell -p, nix repl '<nixpkgs>') resolves via the registry above,
+          #   so it matches the flake's pinned nixpkgs. Upstream Nix leaves nix-path empty.
+          nix-path = [ "nixpkgs=flake:nixpkgs" ];
           trusted-users = [ username ];
         };
       };

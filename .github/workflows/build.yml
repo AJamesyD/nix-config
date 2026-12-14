@@ -59,9 +59,11 @@ jobs:
 
       # NOTE: accept-flake-config trusts flake.nix's nixConfig, which declares
       #   ajamesyd-nix-cache and nix-community as substituters with public keys.
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
         with:
-          extra-conf: |
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
             accept-flake-config = true
             always-allow-substitutes = true
             builders-use-substitutes = true
@@ -111,9 +113,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
         with:
-          extra-conf: |
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
             accept-flake-config = true
 
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5

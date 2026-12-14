@@ -48,6 +48,14 @@
     brazil-cli = {
       enable = true;
 
+      # HACK: AmznNix-Community brazil-cli.nix:124,129 default these to the
+      #   deprecated `pkgs.stdenv.isDarwin`, which prints an eval warning.
+      #   Same values, set here. Drop once upstream uses `hostPlatform`.
+      platformOverlay = {
+        enable = pkgs.stdenv.hostPlatform.isDarwin;
+        versionSet = if pkgs.stdenv.hostPlatform.isDarwin then "BrazilPlatformOverlay/macos" else null;
+      };
+
       settings = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         # NOTE: lowercase `packagecache` is the host-side cache section.
         # Distinct from the module's auto-generated `[packageCache]` (capital C) sandbox section.

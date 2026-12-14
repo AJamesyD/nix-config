@@ -22,8 +22,8 @@
       auto-optimise-store = true;
 
       # Trigger GC when free disk space drops below 10 GB. Daemon-side
-      # setting: on multi-user Linux installs (Determinate Nix), this
-      # only takes effect from /etc/nix/nix.conf or nix.custom.conf,
+      # setting: on multi-user Linux installs, this
+      # only takes effect from /etc/nix/nix.conf,
       # not from the home-manager-generated ~/.config/nix/nix.conf.
       # On nix-darwin, nix-daemon.nix writes it to /etc/nix/nix.conf.
       min-free = 10 * 1024 * 1024 * 1024;
