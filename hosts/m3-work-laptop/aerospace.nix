@@ -64,12 +64,6 @@ in
       enable-normalization-flatten-containers = true;
       enable-normalization-opposite-orientation-for-nested-containers = true;
 
-      accordion-padding = 30;
-
-      default-root-container-layout = "tiles";
-
-      default-root-container-orientation = "auto";
-
       # Mouse follows focus when focused monitor changes
       # See https://nikitabobko.github.io/AeroSpace/guide#on-focus-changed-callbacks
       # See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
@@ -109,9 +103,6 @@ in
       on-mode-changed = [
         "exec-and-forget /opt/homebrew/bin/sketchybar --trigger aerospace_mode_change AEROSPACE_MODE=\"$(${aerospace} list-modes --current 2>/dev/null || echo main)\""
       ];
-
-      # See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
-      key-mapping.preset = "qwerty";
 
       # Gaps between windows (inner-*) and between monitor edges (outer-*).
       gaps = {
