@@ -47,7 +47,25 @@
       # Mouse follows focus when focused monitor changes
       # See https://nikitabobko.github.io/AeroSpace/guide#on-focus-changed-callbacks
       # See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
-      on-focus-changed = [ "move-mouse window-lazy-center" ];
+      on-focus-changed = [
+        "move-mouse window-lazy-center"
+        # NOTE: AeroSpace picks a workspace root layout only once, at creation, so
+        # a workspace keeps it when it moves between monitors. Re-apply it from the
+        # monitor the focused workspace sits on: accordion on the laptop display.
+        # https://github.com/nikitabobko/AeroSpace/blob/v0.22.1-Beta/Sources/AppBundle/tree/WorkspaceEx.swift
+        # NOTE: h_accordion, not accordion: the panel is wider than tall, so the
+        # peek padding costs width, which is cheaper than height. Plain accordion
+        # keeps whatever orientation the root already had.
+        "test %{monitor-name} ~= ^built-in && layout --root h_accordion"
+      ];
+
+      # NOTE: tiles on external monitors, applied only when focus moves to another
+      # monitor so a manual accordion toggle there survives until then. A focused
+      # window without a monitor (e.g. native fullscreen) has the name NULL-MONITOR
+      # and counts as external here.
+      on-focused-monitor-changed = [
+        "test-not %{monitor-name} ~= ^built-in && layout --root tiles"
+      ];
 
       # Effectively turn off macOS "Hide application" (cmd-h) feature
       # Also see: https://nikitabobko.github.io/AeroSpace/goodies#disable-hide-app
