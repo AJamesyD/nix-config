@@ -8,6 +8,38 @@ let
   # aerospace by store path.
   # https://github.com/nikitabobko/AeroSpace/blob/v0.22.1-Beta/Sources/AppBundle/config/parseExecEnvVariables.swift
   aerospace = lib.getExe pkgs.aerospace;
+
+  directions = {
+    h = "left";
+    j = "down";
+    k = "up";
+    l = "right";
+  };
+
+  # Key to workspace name. Number keys and mnemonic keys target the same workspaces.
+  workspaces = {
+    "1" = "1-dev";
+    "2" = "2-browser";
+    "3" = "3-admin";
+    "4" = "4-chat";
+    "5" = "5-video-call";
+    "6" = "6";
+    "7" = "7";
+    "8" = "8";
+    "9" = "9-entertainment";
+    "0" = "0-misc";
+    d = "1-dev";
+    b = "2-browser";
+    a = "3-admin";
+    c = "4-chat";
+    v = "5-video-call";
+    e = "9-entertainment";
+    m = "0-misc";
+    i = "ignored";
+  };
+
+  bindKeys =
+    prefix: command: lib.mapAttrs' (key: arg: lib.nameValuePair "${prefix}-${key}" (command arg));
 in
 {
   # AeroSpace: tiling window manager. The nix-darwin module generates TOML
@@ -111,107 +143,62 @@ in
       mode = {
         # 'main' binding mode declaration
         # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
-        main.binding = {
-          "cmd-h" = [ ]; # Disable "hide application"
-          "cmd-alt-h" = [ ]; # Disable "hide others"
-
-          ### Move focus ###
-          "cmd-shift-f" = "fullscreen";
-
-          # Skip floating windows during focus navigation so focus does not land
-          # on floating dialogs and scratch windows.
-          "cmd-shift-h" =
-            "focus --ignore-floating left --boundaries all-monitors-outer-frame --boundaries-action stop";
-          "cmd-shift-j" =
-            "focus --ignore-floating down --boundaries all-monitors-outer-frame --boundaries-action stop";
-          "cmd-shift-k" =
-            "focus --ignore-floating up --boundaries all-monitors-outer-frame --boundaries-action stop";
-          "cmd-shift-l" =
-            "focus --ignore-floating right --boundaries all-monitors-outer-frame --boundaries-action stop";
-
-          "cmd-shift-1" = "workspace 1-dev";
-          "cmd-shift-2" = "workspace 2-browser";
-          "cmd-shift-3" = "workspace 3-admin";
-          "cmd-shift-4" = "workspace 4-chat";
-          "cmd-shift-5" = "workspace 5-video-call";
-          "cmd-shift-6" = "workspace 6";
-          "cmd-shift-7" = "workspace 7";
-          "cmd-shift-8" = "workspace 8";
-          "cmd-shift-9" = "workspace 9-entertainment";
-          "cmd-shift-0" = "workspace 0-misc";
-          "cmd-shift-d" = "workspace 1-dev";
-          "cmd-shift-b" = "workspace 2-browser";
-          "cmd-shift-a" = "workspace 3-admin";
-          "cmd-shift-c" = "workspace 4-chat";
-          "cmd-shift-v" = "workspace 5-video-call";
-          "cmd-shift-e" = "workspace 9-entertainment";
-          "cmd-shift-m" = "workspace 0-misc";
-          "cmd-shift-i" = "workspace ignored";
-
-          # Toggle between current and previous workspace ("other")
-          "cmd-shift-o" = "workspace-back-and-forth";
-
-          # Enter service mode (rare layout operations, see mode.service.binding)
-          "cmd-shift-semicolon" = "mode service";
-
-          # Enter resize mode (repeated fine-grained window sizing, see mode.resize.binding)
-          "cmd-shift-alt-r" = "mode resize";
-
-          ### Move windows within workspace ###
-          "cmd-shift-alt-comma" = "layout tiles accordion";
-          "cmd-shift-alt-period" = "layout horizontal vertical";
-          "cmd-shift-alt-slash" = "layout floating tiling";
-
-          "cmd-shift-alt-equal" = "resize smart +50";
-          "cmd-shift-alt-minus" = "resize smart -50";
-
-          "cmd-shift-alt-left" = "resize width -50";
-          "cmd-shift-alt-down" = "resize height +50";
-          "cmd-shift-alt-up" = "resize height -50";
-          "cmd-shift-alt-right" = "resize width +50";
-
+        main.binding =
+          bindKeys "cmd-shift" (name: "workspace ${name}") workspaces
+          // bindKeys "cmd-shift-alt-ctrl" (
+            name: "move-node-to-workspace ${name} --focus-follows-window"
+          ) workspaces
+          # Focus: skip floating windows so focus does not land on floating dialogs
+          # and scratch windows.
+          // bindKeys "cmd-shift" (
+            dir: "focus --ignore-floating ${dir} --boundaries all-monitors-outer-frame --boundaries-action stop"
+          ) directions
           # NOTE: at the last monitor edge `move` fails, so the window goes to the next
           # monitor instead. `|| true` keeps a failed move-mouse from moving it twice.
           # https://nikitabobko.github.io/AeroSpace/commands#move-node-to-monitor
-          "cmd-shift-alt-h" =
-            "exec-and-forget (${aerospace} move left --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor left --focus-follows-window";
-          "cmd-shift-alt-j" =
-            "exec-and-forget (${aerospace} move down --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor down --focus-follows-window";
-          "cmd-shift-alt-k" =
-            "exec-and-forget (${aerospace} move up --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor up --focus-follows-window";
-          "cmd-shift-alt-l" =
-            "exec-and-forget (${aerospace} move right --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor right --focus-follows-window";
+          // bindKeys "cmd-shift-alt" (
+            dir:
+            "exec-and-forget (${aerospace} move ${dir} --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor ${dir} --focus-follows-window"
+          ) directions
+          // {
+            "cmd-h" = [ ]; # Disable "hide application"
+            "cmd-alt-h" = [ ]; # Disable "hide others"
 
-          ### Move workspaces and windows within workspaces ###
-          "cmd-shift-alt-ctrl-left" = "move-workspace-to-monitor left";
-          "cmd-shift-alt-ctrl-down" = "move-workspace-to-monitor down";
-          "cmd-shift-alt-ctrl-up" = "move-workspace-to-monitor up";
-          "cmd-shift-alt-ctrl-right" = "move-workspace-to-monitor right";
+            ### View and modes ###
+            "cmd-shift-f" = "fullscreen";
 
-          "cmd-shift-alt-ctrl-1" = "move-node-to-workspace 1-dev --focus-follows-window";
-          "cmd-shift-alt-ctrl-2" = "move-node-to-workspace 2-browser --focus-follows-window";
-          "cmd-shift-alt-ctrl-3" = "move-node-to-workspace 3-admin --focus-follows-window";
-          "cmd-shift-alt-ctrl-4" = "move-node-to-workspace 4-chat --focus-follows-window";
-          "cmd-shift-alt-ctrl-5" = "move-node-to-workspace 5-video-call --focus-follows-window";
-          "cmd-shift-alt-ctrl-6" = "move-node-to-workspace 6 --focus-follows-window";
-          "cmd-shift-alt-ctrl-7" = "move-node-to-workspace 7 --focus-follows-window";
-          "cmd-shift-alt-ctrl-8" = "move-node-to-workspace 8 --focus-follows-window";
-          "cmd-shift-alt-ctrl-9" = "move-node-to-workspace 9-entertainment --focus-follows-window";
-          "cmd-shift-alt-ctrl-0" = "move-node-to-workspace 0-misc --focus-follows-window";
-          "cmd-shift-alt-ctrl-a" = "move-node-to-workspace 3-admin --focus-follows-window";
+            # Toggle between current and previous workspace ("other")
+            "cmd-shift-o" = "workspace-back-and-forth";
 
-          "cmd-shift-alt-ctrl-d" = "move-node-to-workspace 1-dev --focus-follows-window";
-          "cmd-shift-alt-ctrl-b" = "move-node-to-workspace 2-browser --focus-follows-window";
-          "cmd-shift-alt-ctrl-c" = "move-node-to-workspace 4-chat --focus-follows-window";
-          "cmd-shift-alt-ctrl-v" = "move-node-to-workspace 5-video-call --focus-follows-window";
-          "cmd-shift-alt-ctrl-e" = "move-node-to-workspace 9-entertainment --focus-follows-window";
-          "cmd-shift-alt-ctrl-m" = "move-node-to-workspace 0-misc --focus-follows-window";
-          "cmd-shift-alt-ctrl-i" = "move-node-to-workspace ignored --focus-follows-window";
+            # Enter service mode (rare layout operations, see mode.service.binding)
+            "cmd-shift-semicolon" = "mode service";
 
-          ### Misc ###
-          "cmd-shift-alt-ctrl-r" =
-            "exec-and-forget ${aerospace} reload-config; ${aerospace} enable off; ${aerospace} enable on";
-        };
+            # Enter resize mode (repeated fine-grained window sizing, see mode.resize.binding)
+            "cmd-shift-alt-r" = "mode resize";
+
+            ### Layout and resize ###
+            "cmd-shift-alt-comma" = "layout tiles accordion";
+            "cmd-shift-alt-period" = "layout horizontal vertical";
+            "cmd-shift-alt-slash" = "layout floating tiling";
+
+            "cmd-shift-alt-equal" = "resize smart +50";
+            "cmd-shift-alt-minus" = "resize smart -50";
+
+            "cmd-shift-alt-left" = "resize width -50";
+            "cmd-shift-alt-down" = "resize height +50";
+            "cmd-shift-alt-up" = "resize height -50";
+            "cmd-shift-alt-right" = "resize width +50";
+
+            ### Move workspaces between monitors ###
+            "cmd-shift-alt-ctrl-left" = "move-workspace-to-monitor left";
+            "cmd-shift-alt-ctrl-down" = "move-workspace-to-monitor down";
+            "cmd-shift-alt-ctrl-up" = "move-workspace-to-monitor up";
+            "cmd-shift-alt-ctrl-right" = "move-workspace-to-monitor right";
+
+            ### Misc ###
+            "cmd-shift-alt-ctrl-r" =
+              "exec-and-forget ${aerospace} reload-config; ${aerospace} enable off; ${aerospace} enable on";
+          };
 
         # Service mode: one-shot commands for rare layout operations
         # Entry: Cmd+Shift+; (semicolon tap, right pinky home on split columnar)
