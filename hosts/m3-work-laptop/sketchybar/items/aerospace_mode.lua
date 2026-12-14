@@ -91,6 +91,10 @@ local mode_colors = {
 
 local default_border_color = string.format("0xff%06x", colors.border_active % 0x01000000)
 
+-- NOTE: the Homebrew launchd PATH that starts sketchybar lacks the nix-darwin
+-- profile, where services.jankyborders installs borders.
+local borders = "/run/current-system/sw/bin/borders"
+
 -- Listen for mode change events
 sbar.add("event", "aerospace_mode_change")
 
@@ -110,7 +114,7 @@ mode_item:subscribe("aerospace_mode_change", function(env)
     end
     -- Restore bar and border colors
     sbar.bar({ color = colors.bar.bg })
-    sbar.exec("borders active_color=" .. default_border_color)
+    sbar.exec(borders .. " active_color=" .. default_border_color)
   else
     local label = mode:upper():sub(1, 3)
     local mode_color = mode_colors[mode] or colors.yellow
@@ -131,6 +135,6 @@ mode_item:subscribe("aerospace_mode_change", function(env)
     end
     -- Tint bar and borders to match mode color
     sbar.bar({ color = colors.with_alpha(mode_color, 0x44) })
-    sbar.exec("borders active_color=" .. mode_color_hex)
+    sbar.exec(borders .. " active_color=" .. mode_color_hex)
   end
 end)
