@@ -27,18 +27,16 @@ local space = sbar.add("item", "aerospace", {
 -- Lua cannot interpolate the nix store path, and this symlink survives upgrades.
 local aerospace = "/run/current-system/sw/bin/aerospace"
 
-local function update_workspace(workspace_name)
-  if not workspace_name or workspace_name == "" then
+local function trim(s)
+  return (s or ""):match("^%s*(.-)%s*$")
+end
+
+local function update_workspace(name)
+  name = trim(name)
+  if name == "" then
     return
   end
-  workspace_name = workspace_name:match("^%s*(.-)%s*$")
-  if workspace_name == "" then
-    return
-  end
-  local icon = icons.aerospace[workspace_name] or icons.aerospace.default
-  space:set({
-    icon = { string = icon },
-  })
+  space:set({ icon = { string = icons.aerospace[name] or icons.aerospace.default } })
 end
 
 sbar.add("event", "aerospace_workspace_change")
@@ -47,26 +45,17 @@ space:subscribe("aerospace_workspace_change", function(env)
   update_workspace(env.AEROSPACE_FOCUSED_WORKSPACE)
 end)
 
--- Retry startup query: AeroSpace may still be starting when sketchybar loads
-local retry_count = 0
-local function try_get_workspace()
+-- AeroSpace may still be starting when sketchybar loads: retry every 2 s, 5 times.
+local function query_workspace(attempt)
   sbar.exec(aerospace .. " list-workspaces --focused 2>/dev/null", function(result)
-    result = result and result:match("^%s*(.-)%s*$") or ""
-    if result ~= "" then
+    if trim(result) ~= "" then
       update_workspace(result)
-    elseif retry_count < 5 then
-      retry_count = retry_count + 1
-      sbar.exec("sleep 2 && " .. aerospace .. " list-workspaces --focused 2>/dev/null", function(r)
-        r = r and r:match("^%s*(.-)%s*$") or ""
-        if r ~= "" then
-          update_workspace(r)
-        elseif retry_count < 5 then
-          retry_count = retry_count + 1
-          try_get_workspace()
-        end
+    elseif attempt < 5 then
+      sbar.exec("sleep 2", function()
+        query_workspace(attempt + 1)
       end)
     end
   end)
 end
 
-try_get_workspace()
+query_workspace(0)
