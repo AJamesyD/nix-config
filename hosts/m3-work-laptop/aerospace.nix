@@ -142,14 +142,17 @@
           "cmd-shift-alt-up" = "resize height -50";
           "cmd-shift-alt-right" = "resize width +50";
 
+          # NOTE: at the last monitor edge `move` fails, so the window goes to the next
+          # monitor instead. `|| true` keeps a failed move-mouse from moving it twice.
+          # https://nikitabobko.github.io/AeroSpace/commands#move-node-to-monitor
           "cmd-shift-alt-h" =
-            "exec-and-forget (aerospace move left --boundaries all-monitors-outer-frame --boundaries-action fail && aerospace move-mouse window-lazy-center) || move-node-to-window left --focus-follows-window";
+            "exec-and-forget (aerospace move left --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor left --focus-follows-window";
           "cmd-shift-alt-j" =
-            "exec-and-forget (aerospace move down --boundaries all-monitors-outer-frame --boundaries-action fail && aerospace move-mouse window-lazy-center) || move-node-to-window down --focus-follows-window";
+            "exec-and-forget (aerospace move down --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor down --focus-follows-window";
           "cmd-shift-alt-k" =
-            "exec-and-forget (aerospace move up --boundaries all-monitors-outer-frame --boundaries-action fail && aerospace move-mouse window-lazy-center) || move-node-to-window up --focus-follows-window";
+            "exec-and-forget (aerospace move up --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor up --focus-follows-window";
           "cmd-shift-alt-l" =
-            "exec-and-forget (aerospace move right --boundaries all-monitors-outer-frame --boundaries-action fail && aerospace move-mouse window-lazy-center) || move-node-to-window right --focus-follows-window";
+            "exec-and-forget (aerospace move right --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor right --focus-follows-window";
 
           ### Move workspaces and windows within workspaces ###
           "cmd-shift-alt-ctrl-left" = "move-workspace-to-monitor left";
