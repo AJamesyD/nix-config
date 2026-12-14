@@ -29,6 +29,11 @@
         "ignored"
       ];
 
+      # NOTE: experimental, needs an AeroSpace restart, not a reload. Groups native
+      # macOS tabs into one window, in every app that uses them (Ghostty, Finder, ...).
+      # https://github.com/nikitabobko/AeroSpace/issues/68
+      experimental-native-tabs = true;
+
       # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
       enable-normalization-flatten-containers = true;
       enable-normalization-opposite-orientation-for-nested-containers = true;
@@ -88,10 +93,8 @@
           ### Move focus ###
           "cmd-shift-f" = "fullscreen";
 
-          # Skip floating windows during focus navigation. Native macOS tabs
-          # (e.g. Ghostty) appear as separate floating windows to AeroSpace,
-          # trapping focus in invisible tab-windows.
-          # https://github.com/nikitabobko/AeroSpace/issues/68
+          # Skip floating windows during focus navigation so focus does not land
+          # on floating dialogs and scratch windows.
           "cmd-shift-h" =
             "focus --ignore-floating left --boundaries all-monitors-outer-frame --boundaries-action stop";
           "cmd-shift-j" =
@@ -202,6 +205,8 @@
             "layout floating tiling"
             "mode main"
           ];
+          # NOTE: with experimental-native-tabs this closes tabs, not windows.
+          # https://github.com/nikitabobko/AeroSpace/issues/2431
           x = [
             "close-all-windows-but-current"
             "mode main"
@@ -305,17 +310,11 @@
           "if".app-id = "org.alacritty";
           run = "move-node-to-workspace 1-dev";
         }
-        # Ghostty uses native macOS tabs, which the macOS API exposes as separate
-        # windows. AeroSpace tiles each tab as its own window without this workaround.
-        # Float by default, then manually unfloat (cmd-shift-alt-slash) when needed.
-        # Tracking: https://github.com/nikitabobko/AeroSpace/issues/68
-        # See also: https://ghostty.org/docs/help/macos-tiling-wms
+        # Ghostty tabs are one window thanks to experimental-native-tabs.
+        # https://ghostty.org/docs/help/macos-tiling-wms
         {
           "if".app-id = "com.mitchellh.ghostty";
-          run = [
-            "layout floating"
-            "move-node-to-workspace 1-dev"
-          ];
+          run = "move-node-to-workspace 1-dev";
         }
         {
           "if".app-id = "com.superlogical.rex";
