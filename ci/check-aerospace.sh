@@ -63,5 +63,14 @@ while read -r path; do
 	esac
 done < <(grep -oE '/(nix|opt|run|usr|bin)/[^ "$)]+' <<<"$commands" | sort -u)
 
+# launchd, exec-and-forget and SketchyBar each start with their own PATH, so a
+# tool is named by absolute path, never bare. Lua strings are read as quoted text.
+bare='(^|[[:space:](|&;])(aerospace|sketchybar|borders)[[:space:]]'
+lua_strings=$(grep -rhoE '"[^"]*"' hosts/m3-work-laptop/sketchybar --include='*.lua' || true)
+if grep -nE "$bare" <<<"$commands"$'\n'"$lua_strings"; then
+	echo "FAIL bare tool name above, use an absolute path"
+	status=1
+fi
+
 echo "checked $(wc -l <<<"$invocations" | tr -d ' ') aerospace invocations"
 exit "$status"
