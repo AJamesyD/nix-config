@@ -105,6 +105,11 @@ jobs:
             "${push_args[@]}" \
             --flake "git+file:.#$ATTR"
 
+      # NOTE: needs the aarch64-darwin aerospace binary, so it runs on the darwin job only.
+      - name: Check AeroSpace commands
+        if: matrix.name == 'm3-work-laptop'
+        run: ci/check-aerospace.sh --override-input amzn-community path:./ci/stub-amzn-community
+
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
