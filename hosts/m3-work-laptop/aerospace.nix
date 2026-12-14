@@ -38,6 +38,13 @@ let
     i = "ignored";
   };
 
+  windowRule = run: app-id: {
+    "if".app-id = app-id;
+    inherit run;
+  };
+  float = windowRule "layout floating";
+  moveTo = workspace: windowRule "move-node-to-workspace ${workspace}";
+
   bindKeys =
     prefix: command: lib.mapAttrs' (key: arg: lib.nameValuePair "${prefix}-${key}" (command arg));
 in
@@ -263,6 +270,7 @@ in
         };
       };
 
+      # NOTE: first match wins, so a specific rule must precede the plain rule of its app.
       on-window-detected = [
         # Keep the Hammerspoon console out of the tiling layout. Other Hammerspoon
         # windows (e.g. Preferences) are left alone by matching the title.
@@ -280,60 +288,21 @@ in
           "if".app-name-regex-substring = "SecurityAgent";
           run = "layout floating";
         }
-        {
-          "if".app-id = "com.apple.finder";
-          run = "layout floating";
-        }
-        {
-          "if".app-id = "com.apple.systempreferences";
-          run = "layout floating";
-        }
-        {
-          "if".app-id = "com.raycast.macos";
-          run = "layout floating";
-        }
-        {
-          "if".app-id = "org.alacritty";
-          run = "move-node-to-workspace 1-dev";
-        }
+        (float "com.apple.finder")
+        (float "com.apple.systempreferences")
+        (float "com.raycast.macos")
+        (moveTo "1-dev" "org.alacritty")
         # Ghostty tabs are one window thanks to experimental-native-tabs.
         # https://ghostty.org/docs/help/macos-tiling-wms
-        {
-          "if".app-id = "com.mitchellh.ghostty";
-          run = "move-node-to-workspace 1-dev";
-        }
-        {
-          "if".app-id = "com.superlogical.rex";
-          run = "move-node-to-workspace 1-dev";
-        }
-        {
-          "if".app-id = "com.amazon.kiro.crew";
-          run = "move-node-to-workspace 1-dev";
-        }
-        {
-          "if".app-id = "com.mytty.app";
-          run = "move-node-to-workspace 1-dev";
-        }
-        {
-          "if".app-id = "dev.kdrag0n.MacVirt";
-          run = "move-node-to-workspace 1-dev";
-        }
-        {
-          "if".app-id = "dev.zed.Zed-Preview";
-          run = "move-node-to-workspace 1-dev";
-        }
-        {
-          "if".app-id = "dev.zed.Zed";
-          run = "move-node-to-workspace 1-dev";
-        }
-        {
-          "if".app-id = "org.mozilla.firefox";
-          run = "move-node-to-workspace 2-browser";
-        }
-        {
-          "if".app-id = "app.zen-browser.zen";
-          run = "move-node-to-workspace 2-browser";
-        }
+        (moveTo "1-dev" "com.mitchellh.ghostty")
+        (moveTo "1-dev" "com.superlogical.rex")
+        (moveTo "1-dev" "com.amazon.kiro.crew")
+        (moveTo "1-dev" "com.mytty.app")
+        (moveTo "1-dev" "dev.kdrag0n.MacVirt")
+        (moveTo "1-dev" "dev.zed.Zed-Preview")
+        (moveTo "1-dev" "dev.zed.Zed")
+        (moveTo "2-browser" "org.mozilla.firefox")
+        (moveTo "2-browser" "app.zen-browser.zen")
         {
           "if" = {
             app-id = "com.microsoft.Outlook";
@@ -344,14 +313,8 @@ in
             "move-node-to-workspace 3-admin"
           ];
         }
-        {
-          "if".app-id = "com.microsoft.Outlook";
-          run = "move-node-to-workspace 3-admin";
-        }
-        {
-          "if".app-id = "md.obsidian";
-          run = "move-node-to-workspace 3-admin";
-        }
+        (moveTo "3-admin" "com.microsoft.Outlook")
+        (moveTo "3-admin" "md.obsidian")
         {
           "if" = {
             app-id = "com.tinyspeck.slackmacgap";
@@ -359,22 +322,13 @@ in
           };
           run = "move-node-to-workspace 5-video-call";
         }
+        (moveTo "4-chat" "com.tinyspeck.slackmacgap")
+        (moveTo "4-chat" "org.zulip.zulip-electron")
+        (moveTo "5-video-call" "com.amazon.Amazon-Chime")
         {
-          "if".app-id = "com.tinyspeck.slackmacgap";
-          run = "move-node-to-workspace 4-chat";
-        }
-        {
-          "if".app-id = "org.zulip.zulip-electron";
-          run = "move-node-to-workspace 4-chat";
-        }
-        {
-          "if".app-id = "com.amazon.Amazon-Chime";
-          run = "move-node-to-workspace 5-video-call";
-        }
-        # Zoom sets the window title asynchronously after creation, so
-        # on-window-detected can't reliably match on title. Float all Zoom
-        # windows and defer fullscreen until the title settles.
-        {
+          # Zoom sets the window title asynchronously after creation, so
+          # on-window-detected can't reliably match on title. Float all Zoom
+          # windows and defer fullscreen until the title settles.
           "if".app-id = "us.zoom.xos";
           run = [
             "layout floating"
@@ -382,10 +336,7 @@ in
             ''exec-and-forget sleep 2 && ${aerospace} list-windows --all --format '%{window-id}|%{window-title}' | grep -qiE "^$AEROSPACE_WINDOW_ID\|.*Meeting" && ${aerospace} fullscreen on --no-outer-gaps --window-id $AEROSPACE_WINDOW_ID''
           ];
         }
-        {
-          "if".app-id = "com.spotify.client";
-          run = "move-node-to-workspace 9-entertainment";
-        }
+        (moveTo "9-entertainment" "com.spotify.client")
         {
           "if".app-id = "com.cisco.secureclient.gui";
           run = [
@@ -393,8 +344,7 @@ in
             "move-node-to-workspace 0-misc"
           ];
         }
-        # NOTE: catch-all. AeroSpace stops at the first matching rule, so this only sees
-        # windows no earlier rule claimed. "if" is required since 0.21.0.
+        # NOTE: catch-all. "if" is required since 0.21.0.
         {
           "if" = "true";
           run = "move-node-to-workspace 0-misc";
