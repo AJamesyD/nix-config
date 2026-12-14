@@ -17,7 +17,8 @@ let
   # NOTE: delete this script, aimPruneMcp below and its comment once upstream aim-activation.sh
   #   (AmznNix-Community homeModules/toolbox/tools/aim-activation.sh, strict MCP cleanup loop
   #   `for srv in $(comm ...)`) parses `aim mcp list -i -o JSON`. You can tell it is fixed when
-  #   a server printed as "name: Title" is removed by a plain nixswitch without this script.
+  #   a server printed as "name: Title" is removed by a plain nixswitch without this script,
+  #   and the switch log has no "No such MCP server" lines.
   pruneMcp = pkgs.writeShellApplication {
     name = "aim-prune-mcp";
     runtimeInputs = [
@@ -62,15 +63,19 @@ in
 {
   # WHY: runs after upstream aimPackages (which installs the declared servers) so only
   #   leftovers are pruned. It needs no sudo: aim writes under the user's home.
-  home.activation.aimPruneMcp = lib.hm.dag.entryAfter [ "aimPackages" ] ''
-    (
-      export PATH="$PATH:${config.home.homeDirectory}/.toolbox/bin"
-      if command -v aim > /dev/null; then
-        run ${lib.getExe pruneMcp} ${lib.escapeShellArg declaredMcp} \
-          || echo "aimPruneMcp: prune step failed, continuing" >&2
-      fi
-    )
-  '';
+  # WHY: gated on aim.strict because removing undeclared servers is what strict mode means.
+  #   With strict off, someone may install servers by hand and this must not delete them.
+  home.activation.aimPruneMcp = lib.mkIf config.programs.toolbox.aim.strict (
+    lib.hm.dag.entryAfter [ "aimPackages" ] ''
+      (
+        export PATH="$PATH:${config.home.homeDirectory}/.toolbox/bin"
+        if command -v aim > /dev/null; then
+          run ${lib.getExe pruneMcp} ${lib.escapeShellArg declaredMcp} \
+            || echo "aimPruneMcp: prune step failed, continuing" >&2
+        fi
+      )
+    ''
+  );
 
   # HACK: kiro-cli's toolbox hook re-runs `aim capabilities install --default` on each update.
   # AIM rewrites ~/.aim/config.json itself, so set the policy through its CLI, not a file.
