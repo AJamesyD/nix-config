@@ -7,7 +7,71 @@
   lib,
   ...
 }:
+let
+  # WHY: upstream strict mode cannot remove an MCP server that `aim mcp list -i` prints as
+  #   "name: Title" (it word-splits the text). This reads the JSON listing instead, where the
+  #   server id is its own field, so a title cannot break the name.
+  # WHY: builder-mcp is kept because toolbox installs it and aim lists it too. chorus-mcp and
+  #   slack-mcp are kept because they are declared, so they are in the declared list below.
+  # WHY: every failure is soft so a broken prune never fails the whole home-manager switch.
+  # NOTE: delete this script, aimPruneMcp below and its comment once upstream aim-activation.sh
+  #   (AmznNix-Community homeModules/toolbox/tools/aim-activation.sh, strict MCP cleanup loop
+  #   `for srv in $(comm ...)`) parses `aim mcp list -i -o JSON`. You can tell it is fixed when
+  #   a server printed as "name: Title" is removed by a plain nixswitch without this script.
+  pruneMcp = pkgs.writeShellApplication {
+    name = "aim-prune-mcp";
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.coreutils
+    ];
+    text = ''
+      declared="$1"
+      if ! listing="$(aim mcp list -i -o JSON 2>/dev/null)"; then
+        echo "aim-prune-mcp: could not list MCP servers, skipping" >&2
+        exit 0
+      fi
+      # WHY: servers that installed agent specs depend on are kept, as upstream does.
+      agent_specs=()
+      for spec in "$HOME"/.aim/packages/*/agents/*.agent-spec.json; do
+        [ -f "$spec" ] && agent_specs+=("$spec")
+      done
+      if [ "''${#agent_specs[@]}" -gt 0 ]; then
+        needed="$(jq -r '.dependencies.mcpRegistry // {} | keys[]' "''${agent_specs[@]}" 2>/dev/null || true)"
+      else
+        needed=""
+      fi
+      # WHY: mapfile reads one id per line, so a space in any value cannot split a name.
+      mapfile -t doomed < <(
+        jq -r --argjson declared "$declared" --arg needed "$needed" '
+          ($needed | split("\n")) as $n
+          | .installedBundles[]?
+          | .bundleId as $id
+          | select($id != null and $id != "builder-mcp")
+          | select(($declared | index($id)) == null and ($n | index($id)) == null)
+          | $id
+        ' <<< "$listing" || true
+      )
+      for srv in "''${doomed[@]}"; do
+        echo "aim-prune-mcp: removing undeclared MCP server: $srv"
+        aim mcp uninstall "$srv" || echo "aim-prune-mcp: could not uninstall $srv" >&2
+      done
+    '';
+  };
+  declaredMcp = builtins.toJSON (builtins.attrNames config.programs.toolbox.aim.mcpServers);
+in
 {
+  # WHY: runs after upstream aimPackages (which installs the declared servers) so only
+  #   leftovers are pruned. It needs no sudo: aim writes under the user's home.
+  home.activation.aimPruneMcp = lib.hm.dag.entryAfter [ "aimPackages" ] ''
+    (
+      export PATH="$PATH:${config.home.homeDirectory}/.toolbox/bin"
+      if command -v aim > /dev/null; then
+        run ${lib.getExe pruneMcp} ${lib.escapeShellArg declaredMcp} \
+          || echo "aimPruneMcp: prune step failed, continuing" >&2
+      fi
+    )
+  '';
+
   # HACK: kiro-cli's toolbox hook re-runs `aim capabilities install --default` on each update.
   # AIM rewrites ~/.aim/config.json itself, so set the policy through its CLI, not a file.
   # TODO: delete when programs.toolbox.aim gains a policy option:
@@ -41,8 +105,8 @@
       };
       # NOTE: upstream aim-activation.sh word-splits the text of `aim mcp list -i`, so a server
       #   printed as "name: Title" is read as the words "name:" and "Title" and strict mode never
-      #   removes it ("No such MCP server"). To drop such a server, delete it from this list and
-      #   run `aim mcp uninstall <name>` by hand.
+      #   removes it ("No such MCP server"). The aimPruneMcp activation above removes any server
+      #   not listed here, so to drop one, delete it from this list and switch.
       #   builder-mcp comes from toolbox (tools.builder-mcp) and is not listed here, so that only
       #   one source installs it.
       mcpServers = {
