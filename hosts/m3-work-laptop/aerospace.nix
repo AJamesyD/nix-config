@@ -421,7 +421,7 @@ in
           run = "move-node-to-workspace 9-entertainment";
         }
         {
-          "if".app-id = "com.cisco.anyconnect.gui";
+          "if".app-id = "com.cisco.secureclient.gui";
           run = [
             "layout floating"
             "move-node-to-workspace 0-misc"
