@@ -2,7 +2,7 @@ local colors = require("colors")
 local settings = require("settings")
 local sbar = require("sbar")
 
--- Cache app name -> bundle ID to avoid repeated osascript calls (~90ms each)
+-- Cache app name -> bundle ID to avoid repeated lookups
 local bundle_cache = {}
 
 local front_app_icon = sbar.add("item", "front_app.icon", {
@@ -70,8 +70,12 @@ front_app_icon:subscribe("front_app_switched", function(env)
     return
   end
 
-  sbar.exec("osascript -e 'id of app \"" .. app_name .. "\"' 2>/dev/null", function(result)
-    local bundle_id = result and result:match("^%s*(.-)%s*$") or ""
+  -- NOTE: lsappinfo asks the running app list. osascript "id of app" resolves
+  -- through LaunchServices by name and fails for apps outside /Applications,
+  -- such as Kiro Crew, which left the previous icon in place.
+  local quoted = "'" .. app_name:gsub("'", "'\\''") .. "'"
+  sbar.exec("lsappinfo info -only bundleid " .. quoted .. " 2>/dev/null", function(result)
+    local bundle_id = result and result:match('="([^"]+)"%s*$') or ""
     if bundle_id ~= "" then
       bundle_cache[app_name] = bundle_id
       set_app_icon(bundle_id)
