@@ -52,21 +52,8 @@ in
       # See: https://nikitabobko.github.io/AeroSpace/guide#config-version
       config-version = 2;
 
-      # NOTE: v2 no longer infers persistent workspaces from the bindings, so
-      # list the workspaces the bindings target to keep them alive when empty.
-      persistent-workspaces = [
-        "1-dev"
-        "2-browser"
-        "3-admin"
-        "4-chat"
-        "5-video-call"
-        "6"
-        "7"
-        "8"
-        "9-entertainment"
-        "0-misc"
-        "ignored"
-      ];
+      # NOTE: v2 no longer infers persistent workspaces from the bindings.
+      persistent-workspaces = lib.unique (lib.attrValues workspaces);
 
       # NOTE: experimental, needs an AeroSpace restart, not a reload. Groups native
       # macOS tabs into one window, in every app that uses them (Ghostty, Finder, ...).
