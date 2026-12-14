@@ -211,10 +211,6 @@
             "close-all-windows-but-current"
             "mode main"
           ];
-          n = [
-            "mode main"
-            "macos-native-fullscreen"
-          ];
 
           # Swap windows (Shift = "move" convention from main mode)
           "shift-h" = [

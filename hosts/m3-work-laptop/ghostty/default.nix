@@ -31,6 +31,13 @@
       window-padding-balance = true;
       window-step-resize = false;
 
+      # NOTE: native fullscreen moves the window into its own macOS Space, which
+      # AeroSpace cannot manage. Use the non-native kind (same Space, no animation).
+      # padded-notch rather than true: the built-in display has a notch, and true
+      # lets the window sit under it. Ghostty fullscreens only the focused tab.
+      # https://ghostty.org/docs/config/reference#macos-non-native-fullscreen
+      macos-non-native-fullscreen = "padded-notch";
+
       mouse-hide-while-typing = true;
 
       auto-update = "check";

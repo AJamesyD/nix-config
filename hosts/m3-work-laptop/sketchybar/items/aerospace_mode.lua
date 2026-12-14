@@ -34,7 +34,6 @@ local mode_keys = {
     { key = "b", desc = "balance sizes" },
     { key = "f", desc = "toggle float/tile" },
     { key = "x", desc = "close other windows" },
-    { key = "n", desc = "native fullscreen" },
     { key = "h/j/k/l", desc = "join with direction" },
     { key = "H/J/K/L", desc = "swap direction" },
     { key = "esc", desc = "back to main" },
