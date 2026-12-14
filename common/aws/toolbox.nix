@@ -11,14 +11,16 @@ let
   # WHY: upstream strict mode cannot remove an MCP server that `aim mcp list -i` prints as
   #   "name: Title" (it word-splits the text). This reads the JSON listing instead, where the
   #   server id is its own field, so a title cannot break the name.
-  # WHY: builder-mcp is kept because toolbox installs it and aim lists it too. chorus-mcp and
-  #   slack-mcp are kept because they are declared, so they are in the declared list below.
+  # WHY: builder-mcp is skipped in case aim ever registers it (today aim does not list it), so
+  #   this script can never remove the toolbox copy. chorus-mcp and slack-mcp are kept because they are declared, so they are in the declared list below.
   # WHY: every failure is soft so a broken prune never fails the whole home-manager switch.
   # NOTE: delete this script, aimPruneMcp below and its comment once upstream aim-activation.sh
   #   (AmznNix-Community homeModules/toolbox/tools/aim-activation.sh, strict MCP cleanup loop
   #   `for srv in $(comm ...)`) parses `aim mcp list -i -o JSON`. You can tell it is fixed when
   #   a server printed as "name: Title" is removed by a plain nixswitch without this script,
-  #   and the switch log has no "No such MCP server" lines.
+  #   and the switch log has no "No such MCP server" lines while such a titled server is
+  #   installed. The ~12 "Removing agent" junk lines are a separate upstream bug (agent list
+  #   parsing) that this script does not fix. They are harmless.
   pruneMcp = pkgs.writeShellApplication {
     name = "aim-prune-mcp";
     runtimeInputs = [
