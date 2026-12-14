@@ -23,6 +23,10 @@ local space = sbar.add("item", "aerospace", {
   padding_right = 6,
 })
 
+-- NOTE: sketchybar's PATH has no nix profile, so call aerospace by absolute path.
+-- Lua cannot interpolate the nix store path, and this symlink survives upgrades.
+local aerospace = "/run/current-system/sw/bin/aerospace"
+
 local function update_workspace(workspace_name)
   if not workspace_name or workspace_name == "" then
     return
@@ -46,13 +50,13 @@ end)
 -- Retry startup query: AeroSpace may still be starting when sketchybar loads
 local retry_count = 0
 local function try_get_workspace()
-  sbar.exec("aerospace list-workspaces --focused 2>/dev/null", function(result)
+  sbar.exec(aerospace .. " list-workspaces --focused 2>/dev/null", function(result)
     result = result and result:match("^%s*(.-)%s*$") or ""
     if result ~= "" then
       update_workspace(result)
     elseif retry_count < 5 then
       retry_count = retry_count + 1
-      sbar.exec("sleep 2 && aerospace list-workspaces --focused 2>/dev/null", function(r)
+      sbar.exec("sleep 2 && " .. aerospace .. " list-workspaces --focused 2>/dev/null", function(r)
         r = r and r:match("^%s*(.-)%s*$") or ""
         if r ~= "" then
           update_workspace(r)
