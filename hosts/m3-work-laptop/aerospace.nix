@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   ...
 }:
@@ -6,7 +7,7 @@ let
   # NOTE: exec-and-forget inherits a PATH that may lack the nix profile, so call
   # aerospace by store path.
   # https://github.com/nikitabobko/AeroSpace/blob/v0.22.1-Beta/Sources/AppBundle/config/parseExecEnvVariables.swift
-  aerospace = "${pkgs.aerospace}/bin/aerospace";
+  aerospace = lib.getExe pkgs.aerospace;
 in
 {
   # AeroSpace: tiling window manager. The nix-darwin module generates TOML
