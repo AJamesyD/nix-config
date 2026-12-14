@@ -413,7 +413,7 @@ in
           run = [
             "layout floating"
             "move-node-to-workspace 5-video-call"
-            ''exec-and-forget sleep 2 && TITLE=$(${aerospace} list-windows --window-id $AEROSPACE_WINDOW_ID --format '%{window-title}') && echo "$TITLE" | grep -qi Meeting && ${aerospace} fullscreen on --no-outer-gaps --window-id $AEROSPACE_WINDOW_ID''
+            ''exec-and-forget sleep 2 && ${aerospace} list-windows --all --format '%{window-id}|%{window-title}' | grep -qiE "^$AEROSPACE_WINDOW_ID\|.*Meeting" && ${aerospace} fullscreen on --no-outer-gaps --window-id $AEROSPACE_WINDOW_ID''
           ];
         }
         {
