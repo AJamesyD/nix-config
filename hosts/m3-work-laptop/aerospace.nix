@@ -2,6 +2,12 @@
   pkgs,
   ...
 }:
+let
+  # NOTE: exec-and-forget inherits a PATH that may lack the nix profile, so call
+  # aerospace by store path.
+  # https://github.com/nikitabobko/AeroSpace/blob/v0.22.1-Beta/Sources/AppBundle/config/parseExecEnvVariables.swift
+  aerospace = "${pkgs.aerospace}/bin/aerospace";
+in
 {
   # AeroSpace: tiling window manager. The nix-darwin module generates TOML
   # from these settings and manages launchd lifecycle (start-at-login is
@@ -81,7 +87,7 @@
       # Notify Sketchybar about binding mode changes
       # on-mode-changed takes Aerospace commands (not a process array like exec-on-*).
       on-mode-changed = [
-        "exec-and-forget /opt/homebrew/bin/sketchybar --trigger aerospace_mode_change AEROSPACE_MODE=\"$(${pkgs.aerospace}/bin/aerospace list-modes --current 2>/dev/null || echo main)\""
+        "exec-and-forget /opt/homebrew/bin/sketchybar --trigger aerospace_mode_change AEROSPACE_MODE=\"$(${aerospace} list-modes --current 2>/dev/null || echo main)\""
       ];
 
       # See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
@@ -167,13 +173,13 @@
           # monitor instead. `|| true` keeps a failed move-mouse from moving it twice.
           # https://nikitabobko.github.io/AeroSpace/commands#move-node-to-monitor
           "cmd-shift-alt-h" =
-            "exec-and-forget (aerospace move left --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor left --focus-follows-window";
+            "exec-and-forget (${aerospace} move left --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor left --focus-follows-window";
           "cmd-shift-alt-j" =
-            "exec-and-forget (aerospace move down --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor down --focus-follows-window";
+            "exec-and-forget (${aerospace} move down --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor down --focus-follows-window";
           "cmd-shift-alt-k" =
-            "exec-and-forget (aerospace move up --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor up --focus-follows-window";
+            "exec-and-forget (${aerospace} move up --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor up --focus-follows-window";
           "cmd-shift-alt-l" =
-            "exec-and-forget (aerospace move right --boundaries all-monitors-outer-frame --boundaries-action fail && { aerospace move-mouse window-lazy-center || true; }) || aerospace move-node-to-monitor right --focus-follows-window";
+            "exec-and-forget (${aerospace} move right --boundaries all-monitors-outer-frame --boundaries-action fail && { ${aerospace} move-mouse window-lazy-center || true; }) || ${aerospace} move-node-to-monitor right --focus-follows-window";
 
           ### Move workspaces and windows within workspaces ###
           "cmd-shift-alt-ctrl-left" = "move-workspace-to-monitor left";
@@ -203,7 +209,7 @@
 
           ### Misc ###
           "cmd-shift-alt-ctrl-r" =
-            "exec-and-forget aerospace reload-config; aerospace enable off; aerospace enable on";
+            "exec-and-forget ${aerospace} reload-config; ${aerospace} enable off; ${aerospace} enable on";
         };
 
         # Service mode: one-shot commands for rare layout operations
@@ -407,7 +413,7 @@
           run = [
             "layout floating"
             "move-node-to-workspace 5-video-call"
-            ''exec-and-forget sleep 2 && TITLE=$(aerospace list-windows --window-id $AEROSPACE_WINDOW_ID --format '%{window-title}') && echo "$TITLE" | grep -qi Meeting && aerospace fullscreen on --no-outer-gaps --window-id $AEROSPACE_WINDOW_ID''
+            ''exec-and-forget sleep 2 && TITLE=$(${aerospace} list-windows --window-id $AEROSPACE_WINDOW_ID --format '%{window-title}') && echo "$TITLE" | grep -qi Meeting && ${aerospace} fullscreen on --no-outer-gaps --window-id $AEROSPACE_WINDOW_ID''
           ];
         }
         {
